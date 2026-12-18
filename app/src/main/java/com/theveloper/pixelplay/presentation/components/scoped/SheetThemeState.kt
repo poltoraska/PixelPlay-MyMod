@@ -2,8 +2,6 @@ package com.theveloper.pixelplay.presentation.components.scoped
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
@@ -119,21 +117,9 @@ internal fun rememberSheetThemeState(
         systemColorScheme = systemColorScheme
     )
 
-    val rawMiniPlayerScheme = resolvePlayerSheetTargetScheme(
-        isAlbumArtTheme = isAlbumArtTheme,
-        hasAlbumArt = hasAlbumArt,
-        currentSongActiveScheme = currentSongActiveScheme,
-        lastAlbumScheme = lastAlbumSchemeSnapshot,
-        systemColorScheme = systemColorScheme
-    )
-
-    // --- Batch Color Animation ---
-    // Instead of 34×2 = 68 independent animateColorAsState (one Spring coroutine each),
-    // we use a single Animatable<Float> progress [0,1] that interpolates between the
-    // previous and the new target ColorScheme manually. This reduces per-frame State reads
-    // from 68 → 0 (the lerp runs during the Animatable tick, not during recomposition).
+    // One transition clock for the surface, controls, text and both player sizes.
     val albumColorScheme = rememberBatchAnimatedColorScheme(rawAlbumColorScheme)
-    val miniPlayerScheme = rememberBatchAnimatedColorScheme(rawMiniPlayerScheme)
+    val miniPlayerScheme = albumColorScheme
 
     val miniAppearProgress = remember { Animatable(0f) }
     LaunchedEffect(currentSong?.id) {
@@ -174,7 +160,7 @@ internal fun rememberSheetThemeState(
  * Animates a [ColorScheme] transition using a single [Animatable]<Float> progress value
  * instead of 34 independent [animateColorAsState] calls.
  *
- * When [target] changes, a spring from 0→1 is run once, and the interpolated scheme is
+ * When [target] changes, a bounded transition from 0→1 runs once, and the scheme is
  * derived from it. This reduces the number of running Springs from 34 → 1 and eliminates
  * the 34 concurrent [State] reads that were triggering recomposition on every animation frame.
  */
@@ -192,9 +178,9 @@ private fun rememberBatchAnimatedColorScheme(target: ColorScheme): ColorScheme {
         progress.snapTo(0f)
         progress.animateTo(
             targetValue = 1f,
-            // Snappier than the old StiffnessLow so the palette resolves in step with the
-            // (now faster) carousel skip animation instead of trailing behind it.
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+            // Color interpolation stays bounded; spatial spring overshoot must not
+            // push foreground/background tones past the target palette.
+            animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
         )
     }
 

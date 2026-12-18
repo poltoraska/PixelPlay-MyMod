@@ -1,5 +1,8 @@
 package com.theveloper.pixelplay
 
+import com.theveloper.pixelplay.presentation.components.PlayerFeedbackHost
+import com.theveloper.pixelplay.presentation.components.PlayerFeedbackAnchors
+import com.theveloper.pixelplay.presentation.components.LocalPlayerFeedbackAnchors
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -859,6 +862,7 @@ class MainActivity : ComponentActivity() {
         }
 
         CompositionLocalProvider(
+            LocalPlayerFeedbackAnchors provides remember { PlayerFeedbackAnchors() },
             LocalAdaptiveLayout provides adaptiveLayout,
             LocalAppHapticsConfig provides appHapticsConfig,
             LocalHapticFeedback provides scopedHapticFeedback
@@ -1126,6 +1130,8 @@ class MainActivity : ComponentActivity() {
                             phoneChromeFraction = phoneChromeFraction,
                             phoneChromeOvershoot = phoneChromeOvershoot
                         )
+
+                        PlayerFeedbackHost(playerViewModel)
 
                         val dismissUndoBarSlice by remember {
                             playerViewModel.playerUiState

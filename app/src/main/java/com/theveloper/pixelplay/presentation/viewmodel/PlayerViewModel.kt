@@ -653,6 +653,9 @@ class PlayerViewModel @Inject constructor(
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
     val toastEvents = _toastEvents.asSharedFlow()
+    private val _visualFeedback = MutableSharedFlow<PlayerVisualFeedback>(extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val visualFeedback = _visualFeedback.asSharedFlow()
 
     // MediaStore write-permission request (needed for metadata editing without MANAGE_EXTERNAL_STORAGE).
     // Owned by MetadataEditStateHolder (the only producer/consumer); re-exposed here for the UI.
@@ -2283,6 +2286,7 @@ class PlayerViewModel @Inject constructor(
             val favoriteSongId = resolveFavoriteSongId(currentSong) ?: return@launch
             val currentlyFavorite = favoriteSongIds.value.contains(favoriteSongId)
             setFavoriteStatusEverywhere(favoriteSongId, !currentlyFavorite)
+            if (!currentlyFavorite) _visualFeedback.tryEmit(PlayerVisualFeedback.FavoriteAdded)
         }
     }
 
@@ -2292,6 +2296,7 @@ class PlayerViewModel @Inject constructor(
             val currentlyFavorite = favoriteSongIds.value.contains(favoriteSongId)
             val targetFavoriteState = if (removing) false else !currentlyFavorite
             setFavoriteStatusEverywhere(favoriteSongId, targetFavoriteState)
+            if (targetFavoriteState && !currentlyFavorite) _visualFeedback.tryEmit(PlayerVisualFeedback.FavoriteAdded)
         }
     }
 
@@ -2346,9 +2351,17 @@ class PlayerViewModel @Inject constructor(
         return uri.takeIf { it.scheme == "file" }?.path?.takeIf { it.isNotBlank() }
     }
 
-    fun addSongToQueue(song: Song) = playbackDispatchStateHolder.addSongToQueue(song)
+    fun addSongToQueue(song: Song) {
+        if (playbackDispatchStateHolder.addSongToQueue(song)) {
+            _visualFeedback.tryEmit(PlayerVisualFeedback.Queued(song))
+        }
+    }
 
-    fun addSongNextToQueue(song: Song) = playbackDispatchStateHolder.addSongNextToQueue(song)
+    fun addSongNextToQueue(song: Song) {
+        if (playbackDispatchStateHolder.addSongNextToQueue(song)) {
+            _visualFeedback.tryEmit(PlayerVisualFeedback.Queued(song))
+        }
+    }
 
     // =====================================================
     // Multi-Selection Batch Operations — delegated to

@@ -1,5 +1,6 @@
 package com.theveloper.pixelplay.presentation.components.player
 
+import com.theveloper.pixelplay.presentation.components.queueFeedbackTarget
 import com.theveloper.pixelplay.presentation.components.QueueCompletionCard
 import com.theveloper.pixelplay.presentation.components.rememberQueueCompletionVisible
 import android.annotation.SuppressLint
@@ -1791,6 +1792,7 @@ private fun SongMetadataDisplaySection(
                             )
                         )
                         .background(chipColor)
+                        .queueFeedbackTarget()
                         .clickable { onClickQueue() },
                     contentAlignment = Alignment.Center
                 ) {

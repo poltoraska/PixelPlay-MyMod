@@ -360,15 +360,16 @@ fun PlaylistItem(
     onLongPress: () -> Unit = {},
     onPlaylistSelectionToggle: () -> Unit = {}
 ) {
-    val playlistPreviewSongIds = remember(playlist.songIds) {
-        playlist.songIds.take(4)
+    val playlistPreviewSongIds = remember(playlist.songIds, playlist.coverImageUri, playlist.coverColorArgb) {
+        if (playlist.coverImageUri != null || playlist.coverColorArgb != null) emptyList()
+        else playlist.songIds
     }
     val playlistSongsInitialValue = remember(playlistPreviewSongIds) {
         if (playlistPreviewSongIds.isEmpty()) emptyList<Song>() else null
     }
     val playlistSongs by remember(playlistPreviewSongIds, playerViewModel) {
         playerViewModel.observeSongs(playlistPreviewSongIds)
-            .map<List<Song>, List<Song>?> { it }
+            .map<List<Song>, List<Song>?> { playlistCollageSongs(it) }
     }.collectAsStateWithLifecycle(initialValue = playlistSongsInitialValue)
 
     val selectionScale by animateFloatAsState(

@@ -40,32 +40,39 @@ internal fun CompactPhonePlayer(song: Song, playing: Boolean, preparing: Boolean
         if (pressed) 0.9f else 1f,
         MotionScheme.expressive().fastSpatialSpec(), label = "compactPlayerPress"
     )
-    Row(Modifier.fillMaxWidth().height(MiniPlayerHeight).padding(horizontal = 6.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            SmartImage(model = song.albumArtUriString, contentDescription = song.title,
-                shape = CircleShape, targetSize = Size(150, 150), crossfadeDurationMillis = 0,
-                modifier = Modifier.size(40.dp).playerArtworkSource())
-            Canvas(Modifier.fillMaxSize()) {
-                val stroke = 2.dp.toPx()
-                val arcSize = DrawSize(size.width - stroke * 2, size.height - stroke * 2)
-                val arcOffset = Offset(stroke, stroke)
-                drawArc(colors.onPrimaryContainer.copy(alpha = 0.16f), -90f, 360f, false,
-                    topLeft = arcOffset, size = arcSize, style = Stroke(stroke))
-                val fraction = playbackRingProgress(position(), duration())
-                if (fraction > 0f) drawArc(colors.primary, -90f, fraction * 360f, false,
-                    topLeft = arcOffset, size = arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-            }
-        }
-        IconButton(
-            onClick = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); onPlayPause() },
-            enabled = !preparing, interactionSource = interaction,
-            modifier = Modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale },
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
+    // Keep controls together while the surrounding surface finishes its spring animation.
+    // SpaceBetween on the animated width made the cover move relative to play/pause.
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+        Row(
+            Modifier.width(CompactPhonePlayerWidth).height(MiniPlayerHeight).padding(horizontal = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            if (preparing) CircularProgressIndicator(Modifier.size(22.dp), color = colors.onPrimary, strokeWidth = 2.dp)
-            else Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = stringResource(if (playing) R.string.common_pause else R.string.common_play))
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                SmartImage(model = song.albumArtUriString, contentDescription = song.title,
+                    shape = CircleShape, targetSize = Size(150, 150), crossfadeDurationMillis = 0,
+                    modifier = Modifier.size(40.dp).playerArtworkSource())
+                Canvas(Modifier.fillMaxSize()) {
+                    val stroke = 2.dp.toPx()
+                    val arcSize = DrawSize(size.width - stroke * 2, size.height - stroke * 2)
+                    val arcOffset = Offset(stroke, stroke)
+                    drawArc(colors.onPrimaryContainer.copy(alpha = 0.16f), -90f, 360f, false,
+                        topLeft = arcOffset, size = arcSize, style = Stroke(stroke))
+                    val fraction = playbackRingProgress(position(), duration())
+                    if (fraction > 0f) drawArc(colors.primary, -90f, fraction * 360f, false,
+                        topLeft = arcOffset, size = arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+                }
+            }
+            IconButton(
+                onClick = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); onPlayPause() },
+                enabled = !preparing, interactionSource = interaction,
+                modifier = Modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale },
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
+            ) {
+                if (preparing) CircularProgressIndicator(Modifier.size(22.dp), color = colors.onPrimary, strokeWidth = 2.dp)
+                else Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = stringResource(if (playing) R.string.common_pause else R.string.common_play))
+            }
         }
     }
 }

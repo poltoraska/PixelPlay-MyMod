@@ -17,35 +17,27 @@ import coil.size.Size
 import com.theveloper.pixelplay.data.model.Album
 import com.theveloper.pixelplay.presentation.components.SmartImage
 
-/** One feedback event per settled endpoint, never on every scroll update or cancelled spring. */
+/** Feedback follows visible shrinkage; scroll updates and expansion stay silent. */
 @Composable
 internal fun rememberCollapsedAlbumArtworkProgress(collapseFraction: Float): Float {
-    val haptic = LocalHapticFeedback.current
-    val latestCollapse by rememberUpdatedState(collapseFraction)
-    var settledCompact by remember { mutableStateOf(false) }
-    val progress by animateFloatAsState(
+    val haptic = rememberUpdatedState(LocalHapticFeedback.current)
+    val latestCollapse = rememberUpdatedState(collapseFraction)
+    val tracker = remember { ArtworkCollapseHapticTracker(collapseFraction) }
+    val progress = animateFloatAsState(
         targetValue = ((collapseFraction - 0.65f) / 0.35f).coerceIn(0f, 1f),
         animationSpec = spring(dampingRatio = 0.68f, stiffness = 180f, visibilityThreshold = 0.001f),
-        label = "collapsedAlbumArtwork",
-        finishedListener = { value ->
-            if (value >= 0.999f && latestCollapse >= 0.995f && !settledCompact) {
-                settledCompact = true
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            } else if (value <= 0.001f && latestCollapse <= 0.01f && settledCompact) {
-                settledCompact = false
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        label = "collapsedAlbumArtwork"
+    )
+    LaunchedEffect(tracker) {
+        snapshotFlow { latestCollapse.value to progress.value }.collect { (collapse, visibleProgress) ->
+            when (tracker.update(collapse, visibleProgress)) {
+                ArtworkCollapseFeedback.SHRINK -> haptic.value.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                ArtworkCollapseFeedback.SETTLE -> haptic.value.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                null -> Unit
             }
         }
-    )
-    // The spring may settle at zero before the scroll reaches the fully expanded header.
-    // Reset at that scroll endpoint too, so the next collapse can produce feedback again.
-    LaunchedEffect(collapseFraction <= 0.01f) {
-        if (collapseFraction <= 0.01f && progress <= 0.001f && settledCompact) {
-            settledCompact = false
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        }
     }
-    return progress
+    return progress.value
 }
 
 @Composable

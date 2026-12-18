@@ -30,7 +30,7 @@ import kotlin.math.floor
 import kotlin.math.sqrt
 
 @Composable
-fun PlaylistArtCollage(
+internal fun ClassicPlaylistArtCollage(
     songs: List<Song>,
     modifier: Modifier = Modifier,
 ) {
@@ -220,4 +220,9 @@ fun PlaylistArtCollage(
             }
         }
     }
+}
+
+@Composable
+fun PlaylistArtCollage(songs: List<Song>, modifier: Modifier = Modifier) {
+    StyledPlaylistCollage(songs, PlaylistCollageStyle.AUTO, modifier)
 }

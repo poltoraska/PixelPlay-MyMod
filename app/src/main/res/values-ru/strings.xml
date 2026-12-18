@@ -163,4 +163,12 @@
     <string name="title_style_save_failed">Не удалось сохранить стиль. Попробуйте ещё раз.</string>
     <string name="title_style_done">Готово</string>
     <string name="artist_navigation_unavailable">Не удалось найти страницу исполнителя этого альбома</string>
+
+    <string name="feedback_favorite_added">В избранном</string>
+    <string name="feedback_queue_added">Добавлено в очередь</string>
+    <string name="collage_auto">Автоматически</string>
+    <string name="collage_grid">Плитки</string>
+    <string name="collage_circles">Круги</string>
+    <string name="collage_stack">Стопка</string>
+    <string name="collage_choose">Стиль коллажа</string>
 </resources>

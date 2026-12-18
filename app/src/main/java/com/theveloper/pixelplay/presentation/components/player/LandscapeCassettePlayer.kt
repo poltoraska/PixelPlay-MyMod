@@ -1,5 +1,6 @@
 package com.theveloper.pixelplay.presentation.components.player
 
+import com.theveloper.pixelplay.presentation.components.queueFeedbackTarget
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
@@ -324,7 +325,9 @@ private fun CassetteAction(
     IconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(48.dp).semantics { if (active != null) selected = active },
+        modifier = Modifier.size(48.dp)
+            .then(if (icon == R.drawable.rounded_queue_music_24) Modifier.queueFeedbackTarget() else Modifier)
+            .semantics { if (active != null) selected = active },
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = if (active == true) colors.secondaryContainer else Color.Transparent,
             contentColor = if (active == true) colors.onSecondaryContainer else colors.onSurfaceVariant,

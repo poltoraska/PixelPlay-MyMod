@@ -108,8 +108,9 @@ fun PlaylistCover(
                 )
             }
         } else {
-            PlaylistArtCollage(
+            StyledPlaylistCollage(
                 songs = playlistSongs,
+                style = rememberPlaylistCollageStyle(playlist.id).first,
                 modifier = Modifier.fillMaxSize()
             )
         }

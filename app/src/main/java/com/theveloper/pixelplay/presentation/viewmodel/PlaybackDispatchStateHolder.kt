@@ -981,16 +981,19 @@ class PlaybackDispatchStateHolder @Inject constructor(
         }
     }
 
-    fun addSongToQueue(song: Song) {
-        cb.getController()?.let { controller ->
+    fun addSongToQueue(song: Song): Boolean {
+        val controller = cb.getController() ?: return false
+        controller.let {
             val mediaItem = buildPlaybackMediaItem(song)
             controller.addMediaItem(mediaItem)
             // Queue UI is synced via onTimelineChanged listener
         }
+        return true
     }
 
-    fun addSongNextToQueue(song: Song) {
-        cb.getController()?.let { controller ->
+    fun addSongNextToQueue(song: Song): Boolean {
+        val controller = cb.getController() ?: return false
+        controller.let {
             val mediaItem = buildPlaybackMediaItem(song)
 
             val insertionIndex = if (controller.currentMediaItemIndex != C.INDEX_UNSET) {
@@ -1002,6 +1005,7 @@ class PlaybackDispatchStateHolder @Inject constructor(
             controller.addMediaItem(insertionIndex, mediaItem)
             // Queue UI is synced via onTimelineChanged listener
         }
+        return true
     }
 
     private fun buildPlaybackMediaItem(song: Song, playlistId: String? = null): MediaItem {

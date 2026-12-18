@@ -1,5 +1,6 @@
 package com.theveloper.pixelplay.presentation.screens
 
+import com.theveloper.pixelplay.presentation.components.PlaylistCollageHeader
 import com.theveloper.pixelplay.presentation.components.rememberExpressivePressScale
 
 import androidx.compose.animation.core.spring
@@ -479,6 +480,8 @@ fun PlaylistDetailScreen(
                         }
                     }
                 }
+
+                if (!isFolderPlaylist) PlaylistCollageHeader(currentPlaylist, localReorderableSongs)
 
                 if (localReorderableSongs.isEmpty()) {
                     Box(Modifier
