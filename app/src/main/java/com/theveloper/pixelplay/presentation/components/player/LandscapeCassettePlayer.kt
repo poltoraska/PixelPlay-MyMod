@@ -1,5 +1,6 @@
 package com.theveloper.pixelplay.presentation.components.player
 
+import com.theveloper.pixelplay.presentation.components.PlaybackModeIconButton
 import com.theveloper.pixelplay.presentation.components.queueFeedbackTarget
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -322,13 +323,14 @@ private fun CassetteAction(
     enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
-    IconButton(
+    PlaybackModeIconButton(
+        active = active == true,
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.size(48.dp)
             .then(if (icon == R.drawable.rounded_queue_music_24) Modifier.queueFeedbackTarget() else Modifier)
             .semantics { if (active != null) selected = active },
-        colors = IconButtonDefaults.iconButtonColors(
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = if (active == true) colors.secondaryContainer else Color.Transparent,
             contentColor = if (active == true) colors.onSecondaryContainer else colors.onSurfaceVariant,
         ),

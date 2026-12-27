@@ -169,4 +169,10 @@
     <string name="collage_circles">Circles</string>
     <string name="collage_stack">Stack</string>
     <string name="collage_choose">Collage style</string>
+    <string name="queue_tape_now">Now playing</string>
+    <string name="queue_tape_next">Up next</string>
+    <plurals name="queue_tape_tracks">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
 </resources>

@@ -1,15 +1,19 @@
 package com.theveloper.pixelplay.presentation.components.subcomps
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -38,8 +42,16 @@ fun PlayingEqIcon(
     val phaseAnim = remember { Animatable(0f) }
     val wanderAnim = remember { Animatable(0f) }
 
-    LaunchedEffect(isPlaying, phaseDurationMillis) {
-        if (!isPlaying) return@LaunchedEffect
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var foreground by remember(lifecycle) { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, _ -> foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    val animateBars = isPlaying && foreground
+    LaunchedEffect(animateBars, phaseDurationMillis) {
+        if (!animateBars) return@LaunchedEffect
         while (isActive) {
             val start = (phaseAnim.value % fullRotation).let { if (it < 0f) it + fullRotation else it }
             phaseAnim.snapTo(start)
@@ -50,8 +62,8 @@ fun PlayingEqIcon(
         }
     }
 
-    LaunchedEffect(isPlaying, wanderDurationMillis) {
-        if (!isPlaying) return@LaunchedEffect
+    LaunchedEffect(animateBars, wanderDurationMillis) {
+        if (!animateBars) return@LaunchedEffect
         while (isActive) {
             val start = (wanderAnim.value % fullRotation).let { if (it < 0f) it + fullRotation else it }
             wanderAnim.snapTo(start)
@@ -62,12 +74,7 @@ fun PlayingEqIcon(
         }
     }
 
-    // Factor de actividad: 1 = barras, 0 = puntitos (morph suave)
-    val activity by animateFloatAsState(
-        targetValue = if (isPlaying) 1f else 0f,
-        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-        label = "activity"
-    )
+    // On pause the phase is preserved: the three bars freeze at their last heights.
 
     // Velocidades ENTERAS → continuidad perfecta en wrap 2π
     val speeds = remember(bars) { List(bars) { (it + 1).toFloat() } } // 1f, 2f, 3f
@@ -80,7 +87,7 @@ fun PlayingEqIcon(
         val h = size.height
 
         // Layout barras
-        val tentativeBarW = w / (bars + (bars - 1) * (1f + gapFraction))
+        val tentativeBarW = w / (bars + (bars - 1) * gapFraction)
         val gap = tentativeBarW * gapFraction
         val barW = tentativeBarW
         val corner = CornerRadius(barW / 2f, barW / 2f)
@@ -100,11 +107,7 @@ fun PlayingEqIcon(
             val fracBars = minHeightFraction + (maxHeightFraction - minHeightFraction) * eased
             val barH = h * fracBars
 
-            // Altura 「punto」 (círculo → alto = ancho)
-            val dotH = barW
-
-            // Morph: puntito ⇄ barra (sin importar el frame)
-            val blendedH = dotH + (barH - dotH) * activity
+            val blendedH = barH
 
             val top = (h - blendedH) / 2f
             val left = i * (barW + gap)

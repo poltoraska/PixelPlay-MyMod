@@ -137,16 +137,26 @@ fun EnhancedSongListItem(
         if (state.isSelected) 1f else 0f
     }
 
-    val animatedCornerRadius = lerpDp(22.dp, 50.dp, highlightProgress)
+    val shapeProgress by transition.animateFloat(
+        transitionSpec = { spring(dampingRatio = 0.72f, stiffness = 280f) },
+        label = "activeSongShape"
+    ) { state -> if (state.isHighlighted) 1f else 0f }
+    val animatedCornerRadius = lerpDp(22.dp, 40.dp, shapeProgress)
+    val labelStartCornerRadius = lerpDp(22.dp, 14.dp, shapeProgress)
     val animatedAlbumCornerRadius = lerpDp(10.dp, 50.dp, highlightProgress)
     val selectionScale = lerpFloat(1f, 0.98f, selectionScaleProgress)
     val selectionBorderWidth = lerpDp(0.dp, 2.5.dp, selectionVisualProgress)
 
-    val surfaceShape = remember(animatedCornerRadius, customShape, isHighlighted) {
+    val surfaceShape = remember(animatedCornerRadius, labelStartCornerRadius, customShape, isHighlighted) {
         if (customShape != null && !isHighlighted) {
             customShape
         } else {
-            RoundedCornerShape(animatedCornerRadius)
+            RoundedCornerShape(
+                topStart = labelStartCornerRadius.coerceAtLeast(0.dp),
+                bottomStart = labelStartCornerRadius.coerceAtLeast(0.dp),
+                topEnd = animatedCornerRadius.coerceAtLeast(0.dp),
+                bottomEnd = animatedCornerRadius.coerceAtLeast(0.dp)
+            )
         }
     }
 
@@ -365,7 +375,9 @@ fun EnhancedSongListItem(
                      PlayingEqIcon(
                          modifier = Modifier
                              .padding(start = 8.dp)
-                             .size(width = 18.dp, height = 16.dp),
+                             .background(contentColor.copy(alpha = 0.10f), RoundedCornerShape(10.dp))
+                             .padding(horizontal = 7.dp, vertical = 6.dp)
+                             .size(width = 20.dp, height = 16.dp),
                          color = contentColor,
                          isPlaying = isPlaying
                      )

@@ -789,6 +789,8 @@ fun QueueBottomSheet(
                         else -> currentQueueSourceName
                     },
                     queueCount = displaySongCount,
+                    currentSong = queue.getOrNull(currentSongIndex),
+                    upcomingCount = if (currentSongIndex >= 0) (queue.size - currentSongIndex - 1).coerceAtLeast(0) else 0,
                     topPadding = headerTopPadding,
                     onPrevious = { viewModel.previousSong() },
                     onPlayPause = { viewModel.playPause() },
@@ -1315,6 +1317,8 @@ private fun QueueHeaderSection(
     isPlaying: Boolean,
     queueSourceName: String,
     queueCount: Int,
+    currentSong: Song?,
+    upcomingCount: Int,
     topPadding: Dp,
     onPrevious: () -> Unit,
     onPlayPause: () -> Unit,
@@ -1352,6 +1356,8 @@ private fun QueueHeaderSection(
                 }
             }
             QueueSourceBadge(queueSourceName, Modifier.padding(start = 16.dp, top = 12.dp))
+            QueueTapeSides(currentSong, upcomingCount, onLocateCurrentSong,
+                Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
         }
         return
     }
@@ -1383,6 +1389,7 @@ private fun QueueHeaderSection(
                 modifier = Modifier.fillMaxWidth(),
                 onLocateCurrentSong = onLocateCurrentSong
             )
+            QueueTapeSides(currentSong, upcomingCount, onLocateCurrentSong)
         }
     }
 }
@@ -1519,7 +1526,8 @@ private fun QueueControlsToolbar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            FilledTonalIconButton(
+            PlaybackModeIconButton(
+                active = isShuffleOn,
                 onClick = onToggleShuffle,
                 colors = if (isShuffleOn) activeColors else inactiveColors,
                 modifier = Modifier.size(48.dp)
@@ -1530,7 +1538,8 @@ private fun QueueControlsToolbar(
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
-            FilledTonalIconButton(
+            PlaybackModeIconButton(
+                active = repeatMode != Player.REPEAT_MODE_OFF,
                 onClick = onToggleRepeat,
                 colors = if (repeatMode != Player.REPEAT_MODE_OFF) activeColors else inactiveColors,
                 modifier = Modifier.size(48.dp)

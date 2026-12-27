@@ -1,5 +1,6 @@
 package com.theveloper.pixelplay.presentation.components.player
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -78,13 +79,14 @@ fun BottomToggleRow(
                 modifier = commonModifier,
                 active = isShuffleEnabled,
                 activeColor = activeColorMain,
-                activeCornerRadius = rowCorners,
+                activeCornerRadius = 20.dp,
+                inactiveCornerRadius = rowCorners,
                 activeContentColor = onActiveColorMain,
                 inactiveColor = inactiveColor,
                 inactiveContentColor = inactiveContentColor,
                 onClick = onShuffleToggle,
                 iconId = R.drawable.rounded_shuffle_24,
-                contentDesc = "Shuffle"
+                contentDesc = stringResource(R.string.common_shuffle)
             )
             val repeatActive = repeatMode != Player.REPEAT_MODE_OFF
             val repeatIcon = when (repeatMode) {
@@ -96,25 +98,27 @@ fun BottomToggleRow(
                 modifier = commonModifier,
                 active = repeatActive,
                 activeColor = activeColorSecondary,
-                activeCornerRadius = rowCorners,
+                activeCornerRadius = 20.dp,
+                inactiveCornerRadius = rowCorners,
                 activeContentColor = onActiveColorSecondary,
                 inactiveColor = inactiveColor,
                 inactiveContentColor = inactiveContentColor,
                 onClick = onRepeatToggle,
                 iconId = repeatIcon,
-                contentDesc = "Repeat"
+                contentDesc = stringResource(R.string.common_repeat)
             )
             ToggleSegmentButton(
                 modifier = commonModifier,
                 active = isFavorite,
                 activeColor = activeColorTertiary,
-                activeCornerRadius = rowCorners,
+                activeCornerRadius = 20.dp,
+                inactiveCornerRadius = rowCorners,
                 activeContentColor = onActiveColorTertiary,
                 inactiveColor = inactiveColor,
                 inactiveContentColor = inactiveContentColor,
                 onClick = onFavoriteToggle,
                 iconId = if (isFavorite) R.drawable.round_favorite_24 else R.drawable.rounded_favorite_24,
-                contentDesc = "Favorite"
+                contentDesc = stringResource(R.string.common_favorite)
             )
         }
     }

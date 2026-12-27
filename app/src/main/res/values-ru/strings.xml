@@ -171,4 +171,12 @@
     <string name="collage_circles">Круги</string>
     <string name="collage_stack">Стопка</string>
     <string name="collage_choose">Стиль коллажа</string>
+    <string name="queue_tape_now">Сейчас</string>
+    <string name="queue_tape_next">Далее</string>
+    <plurals name="queue_tape_tracks">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d трека</item>
+    </plurals>
 </resources>

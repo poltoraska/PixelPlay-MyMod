@@ -21,6 +21,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,10 +50,15 @@ fun ToggleSegmentButton(
     activeContentColor: Color = LocalMaterialTheme.current.onPrimary,
     inactiveContentColor: Color = LocalMaterialTheme.current.onSurfaceVariant,
     activeCornerRadius: Dp = 8.dp,
+    inactiveCornerRadius: Dp = 8.dp,
     onClick: () -> Unit,
     iconId: Int,
     contentDesc: String
 ) {
+    val iconTint by animateColorAsState(
+        if (active) activeContentColor else inactiveContentColor,
+        tween(250), label = "segmentIconTint"
+    )
     ToggleSegmentButtonContainer(
         modifier = modifier,
         active = active,
@@ -56,12 +66,13 @@ fun ToggleSegmentButton(
         activeColor = activeColor,
         inactiveColor = inactiveColor,
         activeCornerRadius = activeCornerRadius,
+        inactiveCornerRadius = inactiveCornerRadius,
         onClick = onClick
     ) {
         Icon(
             painter = painterResource(iconId),
             contentDescription = contentDesc,
-            tint = if (active) activeContentColor else inactiveContentColor,
+            tint = iconTint,
             modifier = Modifier.size(24.dp)
         )
     }
@@ -77,10 +88,15 @@ fun ToggleSegmentButton(
     activeContentColor: Color = LocalMaterialTheme.current.onPrimary,
     inactiveContentColor: Color = LocalMaterialTheme.current.onSurfaceVariant,
     activeCornerRadius: Dp = 8.dp,
+    inactiveCornerRadius: Dp = 8.dp,
     onClick: () -> Unit,
     imageVector: ImageVector,
     contentDesc: String
 ) {
+    val iconTint by animateColorAsState(
+        if (active) activeContentColor else inactiveContentColor,
+        tween(250), label = "segmentIconTint"
+    )
     ToggleSegmentButtonContainer(
         modifier = modifier,
         active = active,
@@ -88,12 +104,13 @@ fun ToggleSegmentButton(
         activeColor = activeColor,
         inactiveColor = inactiveColor,
         activeCornerRadius = activeCornerRadius,
+        inactiveCornerRadius = inactiveCornerRadius,
         onClick = onClick
     ) {
         Icon(
             imageVector = imageVector,
             contentDescription = contentDesc,
-            tint = if (active) activeContentColor else inactiveContentColor,
+            tint = iconTint,
             modifier = Modifier.size(24.dp)
         )
     }
@@ -196,6 +213,7 @@ private fun ToggleSegmentButtonContainer(
     activeColor: Color,
     inactiveColor: Color,
     activeCornerRadius: Dp,
+    inactiveCornerRadius: Dp = 8.dp,
     onClick: () -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -206,17 +224,21 @@ private fun ToggleSegmentButtonContainer(
         label = ""
     )
     val cornerRadius by animateDpAsState(
-        targetValue = if (active) activeCornerRadius else 8.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        targetValue = if (active) activeCornerRadius else inactiveCornerRadius,
+        animationSpec = if (inactiveCornerRadius > 8.dp) spring(dampingRatio = 0.7f, stiffness = 350f) else spring(stiffness = Spring.StiffnessLow),
         label = ""
     )
 
+    val interaction = remember { MutableInteractionSource() }
+    val pressScale by rememberExpressivePressScale(interaction)
     Box(
         modifier = modifier
             .fillMaxSize()
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+            .semantics { selected = active }
             .clip(RoundedCornerShape(cornerRadius))
             .background(bgColor)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, interactionSource = interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Box(
